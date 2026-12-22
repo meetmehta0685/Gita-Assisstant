@@ -1,15 +1,22 @@
 // Turns text into an "embedding": a list of 768 numbers that captures its meaning.
 // The model runs inside our own code, so it is free and has no daily limit.
-import { env, pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
+import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
 // Downloaded once (about 200 MB), then reused. On Vercel only /tmp can be written to, and
 // the model is too big to ship with the app, so each new server downloads it when it starts.
-env.cacheDir = process.env.VERCEL ? "/tmp/models" : ".cache/models";
+const cacheDir = process.env.VERCEL ? "/tmp/models" : ".cache/models";
 
 let model: Promise<FeatureExtractionPipeline> | undefined;
 
+// Loaded only when needed. If this library ever breaks, helplines must still work.
+async function loadModel() {
+  const { env, pipeline } = await import("@huggingface/transformers");
+  env.cacheDir = cacheDir;
+  return pipeline("feature-extraction", "onnx-community/embeddinggemma-300m-ONNX", { dtype: "q4" });
+}
+
 function getModel() {
-  model ??= pipeline("feature-extraction", "onnx-community/embeddinggemma-300m-ONNX", { dtype: "q4" });
+  model ??= loadModel();
   model.catch(() => { model = undefined; }); // allow a retry if the download fails
   return model;
 }
