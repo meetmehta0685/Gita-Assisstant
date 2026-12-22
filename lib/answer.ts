@@ -18,6 +18,16 @@ type Tools = {
   askAi: (...args: Parameters<typeof askAi>) => Promise<AiReply | null>;
 };
 
+// Logs how long each step takes (never what the person wrote).
+async function timed<T>(step: string, work: Promise<T>): Promise<T> {
+  const start = Date.now();
+  try {
+    return await work;
+  } finally {
+    if (process.env.VERCEL) console.log(`${step} took ${Date.now() - start} ms`);
+  }
+}
+
 export async function answer(messages: ChatMessage[], tools: Tools = { search, askAi }): Promise<Result> {
   const said = messages.filter((m) => m.role === "user").map((m) => m.text);
   const language = detectLanguage(said.join(" "));
@@ -26,13 +36,13 @@ export async function answer(messages: ChatMessage[], tools: Tools = { search, a
   if (danger) return { type: "crisis", kind: danger, language };
 
   const canAsk = messages.filter((m) => m.role === "assistant").length < MAX_FOLLOW_UPS;
-  let matches = await tools.search(said.join(". "), 8);
-  let reply = await tools.askAi(messages, matches, { language, canAsk, canSearch: true });
+  let matches = await timed("search", tools.search(said.join(". "), 8));
+  let reply = await timed("AI", tools.askAi(messages, matches, { language, canAsk, canSearch: true }));
 
   // Nothing fitted: search once more with the AI's plain-English version of the worry.
   if (reply?.action === "search") {
-    matches = await tools.search(reply.query, 8);
-    reply = await tools.askAi(messages, matches, { language, canAsk, canSearch: false });
+    matches = await timed("second search", tools.search(reply.query, 8));
+    reply = await timed("second AI", tools.askAi(messages, matches, { language, canAsk, canSearch: false }));
   }
 
   if (reply?.action === "crisis") return { type: "crisis", kind: reply.kind, language };

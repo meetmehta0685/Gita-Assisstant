@@ -12,7 +12,10 @@ let model: Promise<FeatureExtractionPipeline> | undefined;
 async function loadModel() {
   const { env, pipeline } = await import("@huggingface/transformers");
   env.cacheDir = cacheDir;
-  return pipeline("feature-extraction", "onnx-community/embeddinggemma-300m-ONNX", { dtype: "q4" });
+  const start = Date.now();
+  const loaded = await pipeline("feature-extraction", "onnx-community/embeddinggemma-300m-ONNX", { dtype: "q4" });
+  console.log(`Embedding model ready in ${Date.now() - start} ms`);
+  return loaded;
 }
 
 function getModel() {
