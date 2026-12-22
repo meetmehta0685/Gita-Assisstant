@@ -1,0 +1,26 @@
+// Turns text into an "embedding": a list of 768 numbers that captures its meaning.
+// The model runs inside our own code, so it is free and has no daily limit.
+import { env, pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
+
+env.cacheDir = ".cache/models"; // downloaded once (about 200 MB), then reused
+
+let model: Promise<FeatureExtractionPipeline> | undefined;
+
+function getModel() {
+  model ??= pipeline("feature-extraction", "onnx-community/embeddinggemma-300m-ONNX", { dtype: "q4" });
+  model.catch(() => { model = undefined; }); // allow a retry if the download fails
+  return model;
+}
+
+// EmbeddingGemma was trained with these prefixes. It works worse without them.
+const PREFIX = { question: "task: search result | query: ", passage: "title: none | text: " };
+
+export async function embed(texts: string[], kind: keyof typeof PREFIX): Promise<number[][]> {
+  const extract = await getModel();
+  const vectors: number[][] = [];
+  for (let i = 0; i < texts.length; i += 16) {
+    const batch = texts.slice(i, i + 16).map((t) => PREFIX[kind] + t);
+    vectors.push(...((await extract(batch, { pooling: "mean", normalize: true })).tolist() as number[][]));
+  }
+  return vectors;
+}

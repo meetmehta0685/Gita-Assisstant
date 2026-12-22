@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6f7f4;
+  --card: #ffffff;
+  --ink: #1d2a2c;
+  --soft: #566568;
+  --line: #d5dcd8;
+  --peacock: #0b5d66;
+  --on-peacock: #ffffff;
+  --marigold: #b45f06;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10191b;
+    --card: #182528;
+    --ink: #e8eeec;
+    --soft: #a3b3b3;
+    --line: #2d3e41;
+    --peacock: #74c5cc;
+    --on-peacock: #0b2023;
+    --marigold: #f0a94e;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-peacock: var(--peacock);
+  --color-on-peacock: var(--on-peacock);
+  --color-marigold: var(--marigold);
+  --font-sans: var(--font-latin), var(--font-devanagari), var(--font-gujarati), sans-serif;
+  --font-serif: var(--font-latin-serif), var(--font-devanagari), var(--font-gujarati), serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-latin), var(--font-devanagari), var(--font-gujarati), sans-serif;
+  line-height: 1.6;
+}
+
+:focus-visible:not(textarea) {
+  outline: 2px solid var(--peacock);
+  outline-offset: 2px;
+}
