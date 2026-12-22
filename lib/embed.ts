@@ -2,9 +2,9 @@
 // The model runs inside our own code, so it is free and has no daily limit.
 import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
-// Downloaded once (about 200 MB), then reused. On Vercel only /tmp can be written to, and
-// the model is too big to ship with the app, so each new server downloads it when it starts.
-const cacheDir = process.env.VERCEL ? "/tmp/models" : ".cache/models";
+// Downloaded once (about 200 MB) by "npm run build" or the first question, then reused.
+// On Vercel it ships with the app, because downloading it there took over 90 seconds.
+const cacheDir = "models";
 
 let model: Promise<FeatureExtractionPipeline> | undefined;
 

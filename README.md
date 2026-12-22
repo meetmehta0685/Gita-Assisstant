@@ -10,7 +10,7 @@ cp .env.example .env.local   # then paste a free OpenRouter key into it
 npm run dev
 ```
 
-The first question downloads the embedding model (about 200 MB) once. Without a key the app still finds shloks, but without the explanation.
+The first question downloads the embedding model (about 200 MB) once, into `models/`. Without a key the app still finds shloks, but without the explanation.
 
 ## How it works
 
@@ -38,6 +38,10 @@ The questions, the list of fitting verses and the search notes were drafted by A
 - Free models are often overloaded. The app tries three in turn, and Gujarati or Gujlish explanations are weaker when only the last one answers.
 - When no AI is available, a shlok is shown only if the search is very sure (59 of 64 fitted on our 100 questions).
 - The safety check cannot catch every message, so a helpline link is always on the page.
+
+## Deploying
+
+Live at https://gita-assistant.vercel.app. Every push to `main` deploys it. The build downloads the embedding model and ships it with the app, which needs Vercel's large functions (beta, on by default for new projects). Set `OPENROUTER_API_KEY` in the Vercel project settings.
 
 ## Commands
 

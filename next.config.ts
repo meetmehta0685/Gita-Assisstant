@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The API reads these files while running, so include them when deploying.
   outputFileTracingIncludes: { "/api/ask": ["./data/verses.json", "./data/notes.txt", "./data/index.bin",
+    "./models/onnx-community/embeddinggemma-300m-ONNX/**/*",
     // The library that runs the embedding model on Vercel (Linux). Next.js does not find it by itself.
     "./node_modules/onnxruntime-node/package.json",
     "./node_modules/onnxruntime-node/dist/**/*.js",
